@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mæthic’s</title>
+  <script>window.MathJax = { tex: { inlineMath: [['$', '$']] } };</script>
+  <script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+  <style>
+:root {
+    --switch-width: 150px;
+    --switch-height: 65px;
+    --switch-round: 50px;
+    --switch-padding-x: 5px;
+    --switch-bg: linear-gradient(to bottom, #73bbff, #a2d1fd);
+    --switch-dark-bg: linear-gradient(to top, #2b3347, #181d27);
+    --border-width: 2px;
+    --border-gradient: linear-gradient(to bottom, #a2d1fd, #cde7ff);
+    --border-dark-gradient: linear-gradient(to bottom, #000000, #6c7384);
+    --sunmoon-size: 55px;
+    --transition: all 0.5s ease;
+}
+
+.theme-corner {
+    position: fixed;
+    top: 14px;
+    right: 18px;
+    z-index: 20;
+    transform: scale(0.4);
+    transform-origin: top right;
+}
+
+.switch,
+.switch *,
+.switch::before {
+    box-sizing: border-box;
+    user-select: none;
+}
+
+.switch {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--switch-width);
+    height: var(--switch-height);
+    border-radius: var(--switch-round);
+    cursor: pointer;
+    transition: var(--transition);
+    background: var(--switch-bg);
+}
+
+.switch::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--switch-round);
+    opacity: 0;
+    background: var(--switch-dark-bg);
+    transition: var(--transition);
+}
+
+body.dark .switch::before {
+    opacity: 1;
+}
+
+.switch .border {
+    position: absolute;
+    top: calc(var(--border-width) * -1);
+    left: calc(var(--border-width) * -1);
+    width: calc(100% + var(--border-width) * 2);
+    height: calc(100% + var(--border-width) * 2);
+    border-radius: var(--switch-round);
+    background: var(--border-gradient);
+    z-index: -1;
+    transition: var(--transition);
+}
+
+.switch .border::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--switch-round);
+    background: var(--border-dark-gradient);
+    opacity: 0;
+    transition: var(--transition);
+}
+
+body.dark .switch .border::after {
+    opacity: 1;
+}
+
+.switch > input[type="checkbox"] {
+    display: none;
+}
+
+.sunmoon {
+    position: absolute;
+    width: var(--sunmoon-size);
+    height: var(--sunmoon-size);
+    border-radius: 50%;
+    transition: var(--transition);
+    left: var(--switch-padding-x);
+    z-index: 1;
+    background-color: #FFC187;
+    box-shadow: 0px 0px 11.7px 0px #FFC187, 0px 0px 20px 0px #ffc18768, -2px -2px 5px 0px #ffab5c inset;
+}
+
+body.dark .sunmoon {
+    left: calc(100% - var(--sunmoon-size) - var(--switch-padding-x));
+    background-color: #dee5f3;
+    box-shadow: 0px 0px 51.7px 0px #dee5f3;
+}
+
+.darkside {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 75%;
+    height: 75%;
+    border-radius: 50%;
+    background-color: #FFC187;
+    transition: var(--transition);
+}
+
+body.dark .darkside {
+    background-color: #565c6b;
+}
+
+.clouds {
+    border-radius: var(--switch-round);
+    position: relative;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+}
+
+.cloud {
+    position: absolute;
+    width: 60%;
+    transition: var(--transition);
+}
+
+.cloud-1 { bottom: -55%; left: 0; }
+.cloud-2 { bottom: -45%; left: 25px; }
+.cloud-3 { bottom: -16%; right: -25px; }
+.cloud-4 { bottom: -16%; right: -25px; }
+
+.cloud {
+    animation: drift 7s ease-in-out infinite alternate;
+}
+.cloud-1 { animation-duration: 8s; }
+.cloud-2 { animation-duration: 6s; animation-delay: -2s; animation-direction: alternate-reverse; }
+.cloud-3 { animation-duration: 9s; animation-delay: -3s; }
+.cloud-4 { animation-duration: 7s; animation-delay: -1s; animation-direction: alternate-reverse; }
+
+@keyframes drift {
+    from { transform: translateX(-7px) translateY(0); }
+    to   { transform: translateX(9px) translateY(-2px); }
+}
+
+body.dark .cloud-1 { bottom: -35%; left: -110px; }
+body.dark .cloud-2 { bottom: -15%; left: -110px; transition: all 0.7s ease; }
+body.dark .cloud-3 { bottom: -15%; right: -110px; }
+body.dark .cloud-4 { bottom: -5%; right: -110px; transition: all 0.7s ease; }
+
+.stars {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 58%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: var(--transition);
+}
+
+body.dark .stars {
+    top: 0;
+    opacity: 1;
+}
+
+.stars .tw { animation: twinkle 2.6s ease-in-out infinite; }
+.stars .tw:nth-child(2n) { animation-delay: .7s; }
+.stars .tw:nth-child(3n) { animation-delay: 1.4s; }
+
+@keyframes twinkle {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cloud, .stars .tw { animation: none; }
+}
+
+    body {
+      --bg: #fff;
+      --fg: #222;
+      --muted: #999;
+      --stats-bg: #f8f8f8;
+      --line: #ebebeb;
+      --input-bg: #fff;
+      --input-border: #d9d9d9;
+      --input-border-top: #c0c0c0;
+      --btn-from: #f5f5f5;
+      --btn-to: #f1f1f1;
+      --btn-fg: #444;
+      --btn-fg-hover: #222;
+      --btn-border: rgba(0, 0, 0, .1);
+      --btn-border-hover: #c6c6c6;
+      --link: #1111cc;
+      --visited: #551a8b;
+      --author: #093;
+      --score: #545454;
+      --footer-bg: #f2f2f2;
+      --footer-line: #e4e4e4;
+      --footer-fg: #777;
+      --logo-shadow: rgba(0, 0, 0, .35);
+      --logo-stroke: rgba(0, 0, 0, .28);
+
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: arial, sans-serif;
+    }
+    body.dark {
+      color-scheme: dark;
+      --bg: #151a26;
+      --fg: #e6e6e6;
+      --muted: #8b8f98;
+      --stats-bg: #1c2231;
+      --line: #2a3142;
+      --input-bg: #1f2636;
+      --input-border: #38415a;
+      --input-border-top: #48526f;
+      --btn-from: #2c3345;
+      --btn-to: #252b3b;
+      --btn-fg: #ddd;
+      --btn-fg-hover: #fff;
+      --btn-border: rgba(255, 255, 255, .12);
+      --btn-border-hover: #5a6482;
+      --link: #8ab4f8;
+      --visited: #c58af9;
+      --author: #6fcf97;
+      --score: #9aa0a6;
+      --footer-bg: #181d2a;
+      --footer-line: #2a3142;
+      --footer-fg: #8b8f98;
+      --logo-shadow: rgba(255, 255, 255, .14);
+      --logo-stroke: rgba(255, 255, 255, .22);
+    }
+
+    body, input[type=text], button, #stats, #footer,
+    .result-item a, .author, .score, #pager a, #pager .cur {
+      transition: background-color .5s ease, color .5s ease, border-color .5s ease;
+    }
+
+    #logo {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-weight: bold;
+      letter-spacing: -3px;
+      white-space: nowrap;
+      user-select: none;
+      filter: drop-shadow(3px 4px 2px var(--logo-shadow));
+    }
+    #logo span {
+      color: transparent;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-stroke: 1px var(--logo-stroke);
+    }
+
+    input[type=text] {
+      height: 36px; font-size: 16px; padding: 0 8px;
+      color: var(--fg); background: var(--input-bg);
+      border: 1px solid var(--input-border); border-top-color: var(--input-border-top);
+      box-sizing: border-box; outline: none;
+    }
+    input[type=text]:focus { border-color: #4d90fe; }
+    button {
+      height: 29px; padding: 0 16px; margin-left: 6px;
+      font-size: 11px; font-weight: bold; color: var(--btn-fg);
+      background: linear-gradient(var(--btn-from), var(--btn-to));
+      border: 1px solid var(--btn-border); border-radius: 2px; cursor: pointer;
+    }
+    button:hover { border-color: var(--btn-border-hover); color: var(--btn-fg-hover); box-shadow: 0 1px 1px rgba(0, 0, 0, .1); }
+
+    body:not(.result) #head { text-align: center; margin-top: 120px; }
+    body:not(.result) #logo { font-size: 84px; margin-bottom: 26px; }
+    body:not(.result) input[type=text] { width: 520px; max-width: 90%; }
+    body:not(.result) #buttons { display: block; margin-top: 20px; }
+    body:not(.result) #buttons button { margin: 0 4px; }
+    body:not(.result) #stats, body:not(.result) #results, body:not(.result) #pager { display: none; }
+
+    body.result #head { display: flex; align-items: center; padding: 16px 24px 12px; }
+    body.result #logo { font-size: 34px; margin-right: 28px; cursor: pointer; letter-spacing: -2px; }
+    body.result input[type=text] { width: 480px; max-width: 50vw; }
+    body.result #sigma { display: none; }
+    body.result .theme-corner { display: none; }
+
+    #stats {
+      color: var(--muted); font-size: 13px; padding: 8px 24px;
+      border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--stats-bg);
+    }
+    #results { padding: 8px 24px; max-width: 650px; }
+    .result-item { margin: 18px 0; }
+    .result-item a { font-size: 18px; color: var(--link); text-decoration: underline; }
+    .result-item a:visited { color: var(--visited); }
+    .author { color: var(--author); font-size: 14px; margin: 2px 0; }
+    .score { color: var(--score); font-size: 13px; }
+    #blank { padding: 16px 0; font-size: 14px; }
+
+    #pager { padding: 12px 24px 90px; font-size: 14px; }
+    #pager a, #pager span { margin-right: 14px; }
+    #pager a { color: var(--link); text-decoration: none; }
+    #pager a:hover { text-decoration: underline; }
+    #pager .cur { font-weight: bold; color: var(--fg); }
+
+    #footer {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 24px;
+      background: var(--footer-bg); border-top: 1px solid var(--footer-line);
+      padding: 14px 24px; font-size: 13px; color: var(--footer-fg);
+    }
+    #tagline { white-space: nowrap; }
+    #trivia {
+      margin-left: auto; max-width: 62%; text-align: right; cursor: pointer; user-select: none;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      transition: opacity .3s ease;
+    }
+    #trivia.bait { font-weight: bold; color: var(--fg); }
+    @media (max-width: 760px) {
+      #footer { flex-direction: column; align-items: flex-start; gap: 4px; }
+      #trivia { margin-left: 0; max-width: 100%; text-align: left; }
+    }
+  </style>
+</head>
+<body class="home">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t === null && window.matchMedia) {
+        t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      if (t === "dark") document.body.classList.add("dark");
+    })();
+  </script>
+
+  <div class="theme-corner">
+    <label class="switch" for="switch" aria-label="Toggle dark mode">
+      <input type="checkbox" id="switch" />
+      <div class="sunmoon">
+        <div class="darkside"></div>
+      </div>
+      <div class="border"></div>
+      <div class="clouds">
+        <img src="cloud_1.svg" alt="" class="cloud cloud-1" />
+        <img src="cloud_2.svg" alt="" class="cloud cloud-2" />
+        <img src="cloud_3.svg" alt="" class="cloud cloud-3" />
+        <img src="cloud_4.svg" alt="" class="cloud cloud-4" />
+        <svg class="stars" viewBox="0 0 87 65" aria-hidden="true">
+          <g fill="#fff">
+            <circle class="tw" cx="12" cy="14" r="2.2" />
+            <circle class="tw" cx="30" cy="8" r="1.5" />
+            <circle class="tw" cx="48" cy="20" r="1.9" />
+            <circle class="tw" cx="68" cy="10" r="1.4" />
+            <circle class="tw" cx="20" cy="38" r="1.7" />
+            <circle class="tw" cx="40" cy="46" r="2.2" />
+            <circle class="tw" cx="66" cy="36" r="1.5" />
+            <circle class="tw" cx="78" cy="54" r="1.8" />
+            <circle class="tw" cx="10" cy="54" r="1.4" />
+            <path class="tw" d="M30 23 Q30 28 35 28 Q30 28 30 33 Q30 28 25 28 Q30 28 30 23Z" />
+            <path class="tw" d="M58 46 Q58 50 62 50 Q58 50 58 54 Q58 50 54 50 Q58 50 58 46Z" />
+          </g>
+        </svg>
+      </div>
+    </label>
+  </div>
+
+  <div id="head">
+    <div id="logo">Mæthic’s</div>
+    <div id="bar">
+      <input id="q" type="text" autocomplete="off" autofocus>
+      <span id="buttons">
+        <button id="btn">Find</button>
+        <button id="sigma">I'm feeling sigma</button>
+      </span> 
+    </div>
+  </div>
+
+  <div id="stats"></div>
+  <div id="results"></div>
+  <div id="pager"></div>
+  <div id="footer">
+    <span id="tagline">Mæthic’s &mdash; Find any paper's related Math • with cosine similarity!</span>
+    <span id="trivia"><span id="triviaText"></span></span>
+  </div>
+
+  <script>
+    const PAGE_SIZE = 10;
+
+    const input = document.getElementById("q");
+    const stats = document.getElementById("stats");
+    const results = document.getElementById("results");
+    const pager = document.getElementById("pager");
+    let currentQuery = "";
+    let lastHits = [];
+    let page = 1;
+    let totalPages = 1;
+
+    function setView(view) {
+      document.body.classList.remove("home", "result");
+      document.body.classList.add(view);
+    }
+
+    const toggleSwitch = document.getElementById("switch");
+    toggleSwitch.checked = document.body.classList.contains("dark");
+
+    function switchTheme(e) {
+      const dark = e.target.checked;
+      document.body.classList.toggle("dark", dark);
+      try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (err) {}
+    }
+    toggleSwitch.addEventListener("change", switchTheme, false);
+
+    const TRIVIA = [
+      "Euler’s identity, e^(iπ) + 1 = 0, ties together five constants: 0, 1, e, i and π.",
+      "Riemann Hypothesis (1859): all non-trivial zeros of ζ(s) should lie on Re(s) = 1/2. Still unproven.",
+      "Fermat’s Last Theorem was posed in 1637 and finally proved by Andrew Wiles (published 1995).",
+      "Gödel (1931): any consistent, sufficiently strong formal system has true statements it can’t prove.",
+      "Turing’s 1936 paper “On Computable Numbers” introduced what we now call the Turing machine.",
+      "Shannon’s 1948 paper “A Mathematical Theory of Communication” founded information theory.",
+      "The Cooley–Tukey FFT (1965) cut the cost of the Fourier transform from O(n²) to O(n log n).",
+      "Grigori Perelman proved the Poincaré conjecture, then declined both the Fields Medal and the $1M prize.",
+      "Euclid showed around 300 BC that there are infinitely many primes.",
+      "Euler solved the Basel problem in 1734: 1 + 1/4 + 1/9 + … = π²/6.",
+      "Cosine similarity, the score you see here, is the cosine of the angle between two vectors.",
+      "“Algorithm” comes from al-Khwarizmi, a 9th-century mathematician from Persia.",
+      "1729 is the smallest number that is a sum of two cubes in two ways: 1³ + 12³ = 9³ + 10³.",
+      "The Four Color Theorem (1976) was the first major theorem proved with heavy computer help.",
+      "Noether’s theorem (1918) links every continuous symmetry in physics to a conservation law.",
+      "A Möbius strip has just one side and one edge.",
+      "0.999… is not “almost” 1. It is exactly 1.",
+      "Hilbert spaces, the setting of LSA’s projections, extend Euclidean geometry to infinite dimensions.",
+      "Legend says young Gauss summed 1 to 100 in seconds by pairing numbers that add up to 101.",
+      "The Fields Medal is awarded every four years to mathematicians under 40.",
+      "The Collatz conjecture has been checked up to about 2^68 and is still unproven.",
+      "Cantor showed in 1874 that the real numbers are uncountable: some infinities are bigger than others.",
+      "Brahmagupta described rules for arithmetic with zero in 628 CE.",
+      "Of the seven Millennium Prize Problems, only the Poincaré conjecture has been solved.",
+      "A googol is 10^100, a word coined by nine-year-old Milton Sirotta in 1920.",
+      "Mæthic’s mixes TF-IDF and LSA: exact words and hidden themes both count.",
+      "There's only 3 absolute answer in Math: 1, 0, or infinity that isn't infinite.",
+      "What did you expect? This is nerds area's; not some booty licker sites."
+    ];
+    const PROMPT_TEXT = "Click here for Akali’s feet pict";
+    const START_WITH_PROMPT = true;
+
+    const triviaBox = document.getElementById("trivia");
+    const triviaText = document.getElementById("triviaText");
+    let triviaIndex = -1;
+    let triviaTimer = null;
+
+    function setTriviaText(text, isBait) {
+      triviaText.textContent = text;
+      triviaBox.classList.toggle("bait", isBait);
+      triviaBox.title = isBait ? "" : text + "  (click for another)";
+      triviaBox.style.opacity = "1";
+    }
+
+    function nextTrivia(fade) {
+      let i;
+      do { i = Math.floor(Math.random() * TRIVIA.length); } while (i === triviaIndex && TRIVIA.length > 1);
+      triviaIndex = i;
+      if (fade) {
+        triviaBox.style.opacity = "0";
+        setTimeout(() => setTriviaText(TRIVIA[i], false), 300);
+      } else {
+        setTriviaText(TRIVIA[i], false);
+      }
+    }
+
+    function startTriviaTimer() {
+      clearInterval(triviaTimer);
+      triviaTimer = setInterval(() => nextTrivia(true), 20000);
+    }
+
+    triviaBox.addEventListener("click", () => {
+      nextTrivia(true);
+      startTriviaTimer();
+    });
+
+    if (START_WITH_PROMPT) {
+      setTriviaText(PROMPT_TEXT, true);
+    } else {
+      nextTrivia(false);
+      startTriviaTimer();
+    }
+
+    const color = ["#3369e8", "#d50f25", "#eeb211", "#3369e8", "#009925", "#d50f25"];
+    const logo = document.getElementById("logo");
+    const text = logo.textContent;
+    logo.textContent = "";
+    [...text].forEach((c, i) => {
+      const w = color[i % color.length];
+      const s = document.createElement("span");
+      s.textContent = c;
+      s.style.backgroundImage = "linear-gradient(180deg, color-mix(in srgb, " + w + " 55%, white) 0%, " + w + " 55%, color-mix(in srgb, " + w + " 70%, black) 100%)";
+      logo.appendChild(s);
+    });
+    logo.addEventListener("click", () => {
+      setView("home");
+      input.value = "";
+      input.focus();
+    });
+
+    function linkScholar(title) {
+      return "https://scholar.google.com/scholar?q=" + encodeURIComponent(title);
+    }
+
+    function renderPager() {
+      pager.innerHTML = "";
+      if (totalPages <= 1) return;
+
+      function add(label, target, isCurrent) {
+        const el = document.createElement(isCurrent ? "span" : "a");
+        el.textContent = label;
+        if (isCurrent) {
+          el.className = "cur";
+        } else {
+          el.href = "#";
+          el.addEventListener("click", (e) => {
+            e.preventDefault();
+            load(currentQuery, target);
+            window.scrollTo(0, 0);
+          });
+        }
+        pager.appendChild(el);
+      }
+
+      const first = Math.max(1, Math.min(page - 4, totalPages - 9));
+      const last = Math.min(totalPages, first + 9);
+      if (page > 1) add("Previous", page - 1, false);
+      for (let p = first; p <= last; p++) add(String(p), p, p === page);
+      if (page < totalPages) add("Next", page + 1, false);
+    }
+
+    async function load(q, p) {
+      setView("result");
+      results.innerHTML = "";
+      pager.innerHTML = "";
+      const start = performance.now();
+      try {
+        const res = await fetch("/search?q=" + encodeURIComponent(q) + "&page=" + p + "&size=" + PAGE_SIZE);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        lastHits = data.hits;
+        page = data.page;
+        totalPages = Math.max(1, Math.ceil(data.total / data.size));
+
+        const sec = ((performance.now() - start) / 1000).toFixed(2);
+        stats.textContent = (page > 1 ? "Page " + page + " of " : "") + data.total + " results (" + sec + " seconds)";
+
+        if (data.total === 0) {
+          const msg = document.createElement("div");
+          msg.id = "blank";
+          msg.textContent = "Your search - " + q + " - did not match any papers.";
+          results.appendChild(msg);
+          return;
+        }
+
+        for (const h of lastHits) {
+          const item = document.createElement("div");
+          item.className = "result-item";
+          const a = document.createElement("a");
+          a.href = linkScholar(h.title);
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.textContent = h.title;
+          const author = document.createElement("div");
+          author.className = "author";
+          author.textContent = h.author;
+          const score = document.createElement("div");
+          score.className = "score";
+          score.textContent = "Similarity score: " + h.score.toFixed(3);
+          item.append(a, author, score);
+          results.appendChild(item);
+        }
+        renderPager();
+        if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([results]);
+      } catch (err) {
+        stats.textContent = "Failed to find: " + err.message;
+      }
+    }
+
+    async function find() {
+      const q = input.value.trim();
+      if (!q) return;
+      currentQuery = q;
+      await load(q, 1);
+    }
+
+    document.getElementById("btn").addEventListener("click", find);
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") find(); });
+    document.getElementById("sigma").addEventListener("click", async () => {
+      await find();
+      if (lastHits.length > 0) window.open(linkScholar(lastHits[0].title), "_blank");
+    });
+  </script>
+</body>
+</html>
