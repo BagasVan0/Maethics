@@ -6,7 +6,7 @@ So, basically this is a small search engine for math papers that I built with Ja
 
 I guess this is my portfolio for math-related stuff. My original idea was to build something around Hilbert space, but well, I ended up creating this search engine instead. It's not that far off though: papers become vectors, similarity is an inner product, and LSA is an orthogonal projection onto about 100 "theme" axes. So, please bear with what it is for now.
 
-It searches the titles and authors of about 4,400 recent arXiv math papers. No abstracts yet, so the LSA part is fairly modest.
+It searches the titles and authors of about 4,400 (updated into ~12k) arXiv math papers. No abstracts yet, so the LSA part is fairly modest.
 
 **Run it:** you need Java 17+. Then `./mvnw spring-boot:run` and open http://localhost:8080. The data is already in `data/papers.tsv`, and `scripts/fetch_papers.py` refreshes it.
 
