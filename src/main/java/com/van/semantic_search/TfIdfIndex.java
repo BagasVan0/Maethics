@@ -9,6 +9,12 @@ public class TfIdfIndex {
     private static final double WEIGHT_TFIDF = 0.6;
     private static final double MIN_SCORE = 0.15;
 
+    private record Scored(int doc, double score) {}
+
+    // best first; ties keep document order (same as the old stable sort)
+    private static final Comparator<Scored> BEST_FIRST =
+            Comparator.comparingDouble(Scored::score).reversed().thenComparingInt(Scored::doc);
+
     private final List<Doc> docs = new ArrayList<>();
     private final List<Map<String, Double>> vectors = new ArrayList<>();
     private final Map<String, Double> idf = new HashMap<>();
@@ -76,7 +82,7 @@ public class TfIdfIndex {
         return v;
     }
 
-    private double dot(Map<String, Double> a, Map<String, Double> b) {
+    static double dot(Map<String, Double> a, Map<String, Double> b) {
         double result = 0;
         for (Map.Entry<String, Double> e : a.entrySet()) {
             Double another = b.get(e.getKey());
@@ -93,6 +99,7 @@ public class TfIdfIndex {
         for (Map.Entry<String, Double> e : idf.entrySet()) {
             String cand = e.getKey();
             if (Math.abs(cand.length() - term.length()) > 1) continue;
+            if (Tokenizer.isStopword(cand)) continue;
             int d = distance(term, cand);
             if (d > 1) continue;
             if (d < bestDist || (d == bestDist && e.getValue() < bestIdf)) {
@@ -121,31 +128,73 @@ public class TfIdfIndex {
     }
 
     public List<Hit> search(String query, int k) {
-        List<Hit> all = searchAll(query);
-        return all.subList(0, Math.min(k, all.size()));
+        return topK(scoreAll(query), k).stream().map(this::toHit).toList();
     }
 
     public List<Hit> searchAll(String query) {
+        List<Scored> matched = scoreAll(query);
+        matched.sort(BEST_FIRST);
+        return matched.stream().map(this::toHit).toList();
+    }
+
+    public SearchResponse searchPage(String query, int page, int size) {
+        int safeSize = Math.max(1, size);
+        List<Scored> matched = scoreAll(query);
+        int total = matched.size();
+        int pages = Math.max(1, (int) Math.ceil(total / (double) safeSize));
+        int safePage = Math.max(1, Math.min(page, pages));
+        int from = (safePage - 1) * safeSize;
+        int to = Math.min(from + safeSize, total);
+
+        List<Hit> hits = List.of();
+        if (from < to) {
+            hits = topK(matched, to).subList(from, to).stream().map(this::toHit).toList();
+        }
+        return new SearchResponse(total, safePage, safeSize, hits);
+    }
+
+    private List<Scored> scoreAll(String query) {
         Map<String, Integer> tf = new HashMap<>();
         for (String t : Tokenizer.tokenize(query)) {
             tf.merge(correct(t), 1, Integer::sum);
         }
         Map<String, Double> q = toVector(tf);
-        if (q.isEmpty()) return List.of();
+        List<Scored> matched = new ArrayList<>();
+        if (q.isEmpty()) return matched;
 
         double[] themeScores = lsa.scores(q);
-
-        List<Hit> hits = new ArrayList<>();
         for (int i = 0; i < docs.size(); i++) {
             double exact = dot(q, vectors.get(i));
             double theme = Math.max(0, themeScores[i]);
             double score = WEIGHT_TFIDF * exact + (1 - WEIGHT_TFIDF) * theme;
-            if (score >= MIN_SCORE) {
-                Doc doc = docs.get(i);
-                hits.add(new Hit(doc.title(), doc.author(), score));
-            }
+            if (score >= MIN_SCORE) matched.add(new Scored(i, score));
         }
-        hits.sort(Comparator.comparingDouble(Hit::score).reversed());
-        return hits;
+        return matched;
+    }
+
+    private static List<Scored> topK(List<Scored> items, int k) {
+        if (k <= 0 || items.isEmpty()) return List.of();
+        List<Scored> out;
+        if (k >= items.size()) {
+            out = new ArrayList<>(items);
+        } else {
+            PriorityQueue<Scored> heap = new PriorityQueue<>(k, BEST_FIRST.reversed()); // head = worst
+            for (Scored s : items) {
+                if (heap.size() < k) {
+                    heap.add(s);
+                } else if (BEST_FIRST.compare(s, heap.peek()) < 0) {
+                    heap.poll();
+                    heap.add(s);
+                }
+            }
+            out = new ArrayList<>(heap);
+        }
+        out.sort(BEST_FIRST);
+        return out;
+    }
+
+    private Hit toHit(Scored s) {
+        Doc doc = docs.get(s.doc());
+        return new Hit(doc.title(), doc.author(), s.score());
     }
 }
