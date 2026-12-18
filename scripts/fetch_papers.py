@@ -14,17 +14,16 @@ CATEGORIES = [
     "math.FA", "math.AP", "math.DG", "math.AT", "math.GT", "math.RT",
     "math.OA", "math.CA", "math.NA", "math.OC", "math.CV", "math.GR",
 ]
-# (label, from, to) in arXiv's YYYYMMDDHHMM format
 ERAS = [
     ("1990s", "199101010000", "199912312359"),
     ("2000s", "200001010000", "200912312359"),
     ("2010s", "201001010000", "201912312359"),
 ]
-PER_ERA = 150            # papers per category per era
-HISTORY_CAT = "math.HO"  # history and overview of mathematics, all years
+PER_ERA = 150            
+HISTORY_CAT = "math.HO"  
 HISTORY_LIMIT = 1500
 PAGE_SIZE = 500
-DELAY = 3                # arXiv asks for ~3 seconds between requests
+DELAY = 3                
 RETRIES = 3
 OUT = Path("data/papers.tsv")
 TMP = Path("data/papers.tsv.tmp")
@@ -76,7 +75,7 @@ def load_existing():
     if not OUT.exists():
         return rows
     with OUT.open(encoding="utf-8") as f:
-        next(f, None)  # header
+        next(f, None)  
         for line in f:
             cols = line.rstrip("\n").split("\t")
             if len(cols) >= 2 and cols[0] and YEAR_AT_END.search(cols[1]):
