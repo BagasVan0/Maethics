@@ -11,7 +11,6 @@ public class TfIdfIndex {
 
     private record Scored(int doc, double score) {}
 
-    // best first; ties keep document order (same as the old stable sort)
     private static final Comparator<Scored> BEST_FIRST =
             Comparator.comparingDouble(Scored::score).reversed().thenComparingInt(Scored::doc);
 
