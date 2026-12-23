@@ -26,7 +26,9 @@ const TRIVIA = [
   "A googol is 10^100, a word coined by nine-year-old Milton Sirotta in 1920.",
   "Mæthic’s mixes TF-IDF and LSA: exact words and hidden themes both count.",
   "There's only 3 absolute answer in Math: 1, 0, or infinity that isn't infinite.",
-  "What did you expect? This is nerds area's; not some booty licker sites."
+  "What did you expect? This is nerds area's; not some booty licker sites.",
+  "The developer of this project is willingly trying to become like that one blue idol programmer.",
+  "In 1832, 20-year-old Évariste Galois stayed up all night writing out group theory before a duel over a woman. He died the next morning."
 ];
 const PROMPT_TEXT = "Click here for Akali’s feet pict";
 const START_WITH_PROMPT = true;

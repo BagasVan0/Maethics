@@ -177,7 +177,7 @@ public class TfIdfIndex {
         if (k >= items.size()) {
             out = new ArrayList<>(items);
         } else {
-            PriorityQueue<Scored> heap = new PriorityQueue<>(k, BEST_FIRST.reversed()); // head = worst
+            PriorityQueue<Scored> heap = new PriorityQueue<>(k, BEST_FIRST.reversed());
             for (Scored s : items) {
                 if (heap.size() < k) {
                     heap.add(s);
