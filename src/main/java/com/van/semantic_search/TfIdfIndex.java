@@ -18,6 +18,7 @@ public class TfIdfIndex {
     private final List<Map<String, Double>> vectors = new ArrayList<>();
     private final Map<String, Double> idf = new HashMap<>();
     private Lsa lsa;
+    private AutoComplete autocomplete;
 
     public void add(Doc doc) {
         docs.add(doc);
@@ -47,6 +48,8 @@ public class TfIdfIndex {
         for (Map.Entry<String, Integer> e : df.entrySet()) {
             idf.put(e.getKey(), Math.log((1.0 + n) / (1.0 + e.getValue())) + 1.0);
         }
+
+        autocomplete = new AutoComplete(idf);
 
         vectors.clear();
         for (Map<String, Integer> tf : tfs) {
@@ -195,5 +198,9 @@ public class TfIdfIndex {
     private Hit toHit(Scored s) {
         Doc doc = docs.get(s.doc());
         return new Hit(doc.title(), doc.author(), s.score());
+    }
+
+    public List<String> suggest(String query) {
+        return autocomplete.suggest(query, 8);
     }
 }

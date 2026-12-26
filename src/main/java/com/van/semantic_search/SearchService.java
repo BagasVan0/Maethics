@@ -88,4 +88,8 @@ public class SearchService {
     private void addAll(List<Doc> loaded) {
         for (Doc d : loaded) index.add(d);
     }
+
+    public List<String> suggest(String query) {
+        return index.suggest(query);
+    }
 }

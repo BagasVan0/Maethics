@@ -3,6 +3,7 @@ package com.van.semantic_search;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import java.util.List;
 
 @RestController
 public class SearchController {
@@ -24,4 +25,11 @@ public class SearchController {
         int safeSize = Math.max(1, Math.min(size, MAX_PAGE_SIZE));
         return service.search(query, page, safeSize);
     }
+
+    @GetMapping("/suggest")
+    public List<String> suggest(@RequestParam("q") String q) {
+        String query = q.length() > MAX_QUERY_LENGTH ? q.substring(0, MAX_QUERY_LENGTH) : q;
+        return service.suggest(query);
+    }
+    
 }

@@ -19,6 +19,9 @@ ERAS = [
     ("2000s", "200001010000", "200912312359"),
     ("2010s", "201001010000", "201912312359"),
 ]
+TARGET = 20000
+STEP = 150
+MAX_OFFSET = 900
 PER_ERA = 150            
 HISTORY_CAT = "math.HO"  
 HISTORY_LIMIT = 1500
@@ -88,12 +91,11 @@ def load_existing():
 
 def build_jobs():
     jobs = []
-    for cat in CATEGORIES:
-        for label, a, b in ERAS:
-            jobs.append((cat + " " + label,
-                         "cat:" + cat + " AND submittedDate:[" + a + " TO " + b + "]",
-                         PER_ERA))
-    jobs.append((HISTORY_CAT + " all years", "cat:" + HISTORY_CAT, HISTORY_LIMIT))
+    for start in range(STEP, MAX_OFFSET, STEP):
+        for cat in CATEGORIES:
+            for label, a, b in ERAS:
+                query = "cat:" + cat + " AND submittedDate:[" + a + " TO " + b + "]"
+                jobs.append((cat + " " + label + " @" + str(start), query, start))
     return jobs
 
 
@@ -105,38 +107,29 @@ def main():
     seen = {title.lower() for title, _ in rows}
     print("Existing papers kept:", len(rows))
     added = 0
-    no_year = 0
 
-    for label, query, limit in build_jobs():
-        print("Fetching", label, "...")
-        for start in range(0, limit, PAGE_SIZE):
-            size = min(PAGE_SIZE, limit - start)
-            root = fetch(query, start, size)
-            time.sleep(DELAY)
-            if root is None:
-                print(" Giving up on", label, "at", start)
+    for label, query, start in build_jobs():
+        if len(rows) >= TARGET:
+            break
+        print("Fetching", label, "... total:", len(rows))
+        root = fetch(query, start, STEP)
+        time.sleep(DELAY)
+        if root is None:
+            continue
+        for e in root.findall("a:entry", NS):
+            if len(rows) >= TARGET:
                 break
-            entries = root.findall("a:entry", NS)
-            for e in entries:
-                title = clean(e.findtext("a:title", "", NS))
-                if not title or title.lower() in seen:
-                    continue
-                year = get_year(e)
-                if not year:
-                    no_year += 1
-                    if no_year == 1:
-                        print(" No year found, entry has:", [c.tag.split("}")[-1] for c in e])
-                    continue
-                seen.add(title.lower())
-                names = [clean(n.findtext("a:name", "", NS)) for n in e.findall("a:author", NS)]
-                shown = ", ".join(names[:3]) + (" et al." if len(names) > 3 else "")
-                rows.append((title, shown + ", " + year))
-                added += 1
-            if len(entries) < size:
-                break
+            title = clean(e.findtext("a:title", "", NS))
+            year = get_year(e)
+            if not title or not year or title.lower() in seen:
+                continue
+            seen.add(title.lower())
+            names = [clean(n.findtext("a:name", "", NS)) for n in e.findall("a:author", NS)]
+            shown = ", ".join(names[:3]) + (" et al." if len(names) > 3 else "")
+            rows.append((title, shown + ", " + year))
+            added += 1
 
-    print("Skipped for missing year:", no_year)
-    if added == 0 and rows:
+    if added == 0:
         print("Nothing new was added, keeping the old file.")
         return
 

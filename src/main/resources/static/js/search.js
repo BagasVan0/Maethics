@@ -1,4 +1,5 @@
 import { setView } from "./view.js";
+import "./suggest.js";
 
 const PAGE_SIZE = 10;
 

@@ -402,3 +402,13 @@ body.dark .stars {
       #aside .spin, #aside .drift, #aside .bob, #aside li, #aside .f { animation: none; }
       #aside li { opacity: .6; }
     }
+
+    #suggest {
+      position: absolute; z-index: 30; box-sizing: border-box;
+      margin: 0; padding: 4px 0; list-style: none; text-align: left;
+      background: var(--input-bg); color: var(--fg);
+      border: 1px solid var(--input-border);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, .2);
+    }
+    #suggest li { padding: 5px 8px; font-size: 16px; cursor: pointer; }
+    #suggest li:hover, #suggest li.active { background: var(--stats-bg); }
