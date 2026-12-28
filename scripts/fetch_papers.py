@@ -1,6 +1,5 @@
 import os
 import re
-import shutil
 import time
 import urllib.parse
 import urllib.request
@@ -13,26 +12,21 @@ CATEGORIES = [
     "math.NT", "math.PR", "math.CO", "math.AG", "math.LO", "math.DS",
     "math.FA", "math.AP", "math.DG", "math.AT", "math.GT", "math.RT",
     "math.OA", "math.CA", "math.NA", "math.OC", "math.CV", "math.GR",
+    "math.HO",
 ]
 ERAS = [
     ("1990s", "199101010000", "199912312359"),
     ("2000s", "200001010000", "200912312359"),
     ("2010s", "201001010000", "201912312359"),
+    ("2020s", "202001010000", "202912312359"),
 ]
 TARGET = 20000
-STEP = 150
-MAX_OFFSET = 900
-PER_ERA = 150            
-HISTORY_CAT = "math.HO"  
-HISTORY_LIMIT = 1500
-PAGE_SIZE = 500
-DELAY = 3                
+STEP = TARGET // (len(CATEGORIES) * len(ERAS)) + 6
+MAX_OFFSET = STEP * 6
+DELAY = 3
 RETRIES = 3
 OUT = Path("data/papers.tsv")
 TMP = Path("data/papers.tsv.tmp")
-BAK = Path("data/papers.tsv.bak")
-
-YEAR_AT_END = re.compile(r", \d{4}$")
 ID_YEAR = re.compile(r"/abs/(?:[^/]+/)?(\d{2})(\d{2})")
 
 
@@ -74,24 +68,20 @@ def fetch(query, start, size):
 
 def load_existing():
     rows = []
-    dropped = 0
     if not OUT.exists():
         return rows
     with OUT.open(encoding="utf-8") as f:
-        next(f, None)  
+        next(f, None)
         for line in f:
             cols = line.rstrip("\n").split("\t")
-            if len(cols) >= 2 and cols[0] and YEAR_AT_END.search(cols[1]):
-                rows.append((cols[0], cols[1]))
-            else:
-                dropped += 1
-    print("Rows without a year dropped (will be fetched again):", dropped)
+            if len(cols) == 3:
+                rows.append(tuple(cols))
     return rows
 
 
 def build_jobs():
     jobs = []
-    for start in range(STEP, MAX_OFFSET, STEP):
+    for start in range(0, MAX_OFFSET, STEP):
         for cat in CATEGORIES:
             for label, a, b in ERAS:
                 query = "cat:" + cat + " AND submittedDate:[" + a + " TO " + b + "]"
@@ -99,14 +89,19 @@ def build_jobs():
     return jobs
 
 
+def save(rows):
+    with TMP.open("w", encoding="utf-8") as f:
+        f.write("title\tauthor\tabstract\n")
+        for row in rows:
+            f.write("\t".join(row) + "\n")
+    os.replace(TMP, OUT)
+
+
 def main():
     OUT.parent.mkdir(exist_ok=True)
-    if OUT.exists():
-        shutil.copy(OUT, BAK)
     rows = load_existing()
-    seen = {title.lower() for title, _ in rows}
+    seen = {row[0].lower() for row in rows}
     print("Existing papers kept:", len(rows))
-    added = 0
 
     for label, query, start in build_jobs():
         if len(rows) >= TARGET:
@@ -120,27 +115,18 @@ def main():
             if len(rows) >= TARGET:
                 break
             title = clean(e.findtext("a:title", "", NS))
+            abstract = clean(e.findtext("a:summary", "", NS))
             year = get_year(e)
-            if not title or not year or title.lower() in seen:
+            if not title or not abstract or not year or title.lower() in seen:
                 continue
             seen.add(title.lower())
             names = [clean(n.findtext("a:name", "", NS)) for n in e.findall("a:author", NS)]
             shown = ", ".join(names[:3]) + (" et al." if len(names) > 3 else "")
-            rows.append((title, shown + ", " + year))
-            added += 1
+            rows.append((title, shown + ", " + year, abstract))
+        save(rows)
 
-    if added == 0:
-        print("Nothing new was added, keeping the old file.")
-        return
-
-    with TMP.open("w", encoding="utf-8") as f:
-        f.write("title\tauthor\n")
-        for title, author in rows:
-            f.write(title + "\t" + author + "\n")
-    os.replace(TMP, OUT)
-    print("Saved", len(rows), "papers to", OUT, "(", added, "new )")
-
-    decades = Counter(author[-4:-1] + "0s" for _, author in rows)
+    print("Saved", len(rows), "papers to", OUT)
+    decades = Counter(row[1][-4:-1] + "0s" for row in rows)
     for d in sorted(decades):
         print(" ", d, decades[d])
 

@@ -79,7 +79,8 @@ public class SearchService {
                 skipped++;
                 continue;
             }
-            loaded.add(new Doc(cols[0], cols[1]));
+            String abstractText = cols.length > 2 ? cols[2] : "";
+            loaded.add(new Doc(cols[0], cols[1], abstractText));
         }
         System.out.println("Read: " + loaded.size() + " papers from " + source + ", skipped " + skipped);
         return loaded;

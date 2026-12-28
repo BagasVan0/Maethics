@@ -35,7 +35,11 @@ public class TfIdfIndex {
 
         for (Doc d : docs) {
             Map<String, Integer> tf = new HashMap<>();
-            for (String t : Tokenizer.tokenize(d.title() + " " + d.author())) {
+            int titleWeight = d.abstractText().isBlank() ? 1 : 3;
+            for (String t : Tokenizer.tokenize(d.title())) {
+                tf.merge(t, titleWeight, Integer::sum);
+            }
+            for (String t : Tokenizer.tokenize(d.author() + " " + d.abstractText())) {
                 tf.merge(t, 1, Integer::sum);
             }
             tfs.add(tf);
